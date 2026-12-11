@@ -1,6 +1,6 @@
 # Comics & parité : pipeline Big Data sur Onyxia
 
-**Auteurs** : NOM1 Prénom1 (Bassel) · NOM2 Prénom2 (Ayoub) — groupe GrXX
+**Auteurs** : ALEIAN Bassel · FETTAH Ayoub — groupe Gr02
 
 ## Prérequis
 - Un compte Onyxia et un service **vscode-pyspark** (catalogue, limites `cpu: 4000m`, `memory: 4000Mi`) : il fournit Spark (`spark-submit`, connecteur `hadoop-aws`), Python 3 + pandas, la CLI `aws` et `kubectl`.
