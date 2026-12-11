@@ -5,8 +5,8 @@ Question : la part de personnages féminins créés par Marvel et DC a-t-elle pr
 décennie après décennie, et les personnages féminins sont-ils aussi visibles
 (nombre d'apparitions) et aussi souvent « méchants » que les masculins ?
 
-Usage sur Onyxia (service Jupyter-pyspark / VSCode-pyspark) :
-    python src/pipeline.py --base s3a://$BUCKET/bigdata_project
+Usage sur Onyxia (service vscode-pyspark) :
+    spark-submit --master "local[*]" src/pipeline.py --base s3a://$BUCKET/bigdata_project
 Usage en local (test) :
     python src/pipeline.py --base file://$PWD/data --master "local[*]"
 """
@@ -48,6 +48,7 @@ def build_spark(master):
             ep = "https://" + ep
         b = (b.config("spark.hadoop.fs.s3a.endpoint", ep)
               .config("spark.hadoop.fs.s3a.path.style.access", "true")
+              .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
               .config("spark.hadoop.fs.s3a.access.key", os.environ.get("AWS_ACCESS_KEY_ID", ""))
               .config("spark.hadoop.fs.s3a.secret.key", os.environ.get("AWS_SECRET_ACCESS_KEY", "")))
         if os.environ.get("AWS_SESSION_TOKEN"):
@@ -99,7 +100,7 @@ def main():
                   .csv(f"{base}/raw/comics/publisher={pub.lower()}/*.csv")
                   .withColumnRenamed(ycol, "YEAR"))
             frames.append(df.withColumn("publisher", F.lit(pub))
-                            .withColumn("_source_file", F.input_file_name()))
+                            .withColumn("_source_file", F.col("_metadata.file_path")))
         bronze = (frames[0].unionByName(frames[1])
                   .withColumn("_ingested_at", F.current_timestamp())
                   .withColumn("_run_id", F.lit(run_id)))
